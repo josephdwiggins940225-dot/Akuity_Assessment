@@ -8,14 +8,18 @@ metadata:
 spec:
   project: default
   sources:
-    # Helm chart source from prometheus-community
+    # kube-prometheus-stack Helm chart
     - repoURL: https://prometheus-community.github.io/helm-charts
       chart: kube-prometheus-stack
       targetRevision: "65.3.1"
       helm:
         valueFiles:
           - $values/prometheus/values.yaml
-    # Values file source from this git repo
+    # Argo CD alert rules - deployed alongside the stack so CRDs exist first
+    - repoURL: https://github.com/josephdwiggins940225-dot/Akuity_Assessment
+      targetRevision: HEAD
+      path: prometheus/rules
+    # Values file reference for the Helm chart above
     - repoURL: https://github.com/josephdwiggins940225-dot/Akuity_Assessment
       targetRevision: HEAD
       ref: values

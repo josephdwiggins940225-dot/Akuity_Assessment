@@ -15,7 +15,7 @@ This ensures Argo CD is stable before Prometheus tries to come up.
 
 ## Prerequisites
 
-- Kubernetes cluster (1.25+), tested on kind and k3d
+- Kubernetes cluster (1.25+) - kind or k3d work fine for local testing
 - `kubectl` pointing at your cluster
 - Outbound internet access from the cluster (to pull images and charts)
 
@@ -70,7 +70,8 @@ argocd/
   servicemonitors.yaml
 prometheus/
   values.yaml
-  argocd-prometheusrule.yaml
+  rules/
+    argocd-prometheusrule.yaml
 docs/
   argocd-sync-flow.md   # Part 2 writeup
 ```

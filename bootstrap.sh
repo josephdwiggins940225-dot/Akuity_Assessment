@@ -5,7 +5,6 @@ set -euo pipefail
 
 ARGOCD_NAMESPACE="argocd"
 ARGOCD_VERSION="v2.13.3"
-REPO_URL="${ARGOCD_REPO_URL:-https://github.com/josephdwiggins940225-dot/Akuity_Assessment}"
 
 echo "creating argocd namespace..."
 kubectl create namespace "${ARGOCD_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
@@ -21,8 +20,7 @@ kubectl rollout status deployment/argocd-application-controller -n "${ARGOCD_NAM
   kubectl rollout status statefulset/argocd-application-controller -n "${ARGOCD_NAMESPACE}" --timeout=300s
 
 echo "applying app-of-apps..."
-sed "s|https://github.com/josephdwiggins940225-dot/Akuity_Assessment|${REPO_URL}|g" app-of-apps.yaml | \
-  kubectl apply -f -
+kubectl apply -f app-of-apps.yaml
 
 echo ""
 echo "done. Argo CD is running and the app-of-apps is applied."
