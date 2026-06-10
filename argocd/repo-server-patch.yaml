@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-repo-server
+  namespace: argocd
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: download-helm
+          image: alpine:3.19
+          command: [sh, -c]
+          args:
+            - |
+              set -e
+              HELM_VERSION=3.7.2
+              ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+              URL="https://get.helm.sh/helm-v${HELM_VERSION}-linux-${ARCH}.tar.gz"
+              echo "Downloading Helm ${HELM_VERSION} from ${URL}"
+              wget -q "${URL}" -O /tmp/helm.tar.gz
+              tar -xzf /tmp/helm.tar.gz -C /tmp
+              mv /tmp/linux-${ARCH}/helm /custom-tools/helm
+              chmod +x /custom-tools/helm
+              echo "Installed: $(/custom-tools/helm version --short)"
+          volumeMounts:
+            - mountPath: /custom-tools
+              name: custom-tools
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+      volumes:
+        - name: custom-tools
+          emptyDir: {}
+      containers:
+        - name: argocd-repo-server
+          volumeMounts:
+            - mountPath: /usr/local/bin/helm
+              name: custom-tools
+              subPath: helm

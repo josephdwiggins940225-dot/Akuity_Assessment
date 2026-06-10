@@ -1,0 +1,107 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-alerts
+  namespace: argocd
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+    - name: argocd.application.health
+      interval: 30s
+      rules:
+        # Alert when any app has been out-of-sync for > 10 minutes
+        - alert: ArgocdAppOutOfSync
+          expr: |
+            argocd_app_info{sync_status="OutOfSync"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD application out of sync"
+            description: "Application {{ $labels.name }} in project {{ $labels.project }} has been OutOfSync for more than 10 minutes."
+
+        # Alert when any app is in a degraded health state
+        - alert: ArgocdAppDegraded
+          expr: |
+            argocd_app_info{health_status="Degraded"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Argo CD application degraded"
+            description: "Application {{ $labels.name }} in project {{ $labels.project }} is in Degraded health state."
+
+        # Alert when any app is in an unknown health state
+        - alert: ArgocdAppUnknownHealth
+          expr: |
+            argocd_app_info{health_status="Unknown"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD application health unknown"
+            description: "Application {{ $labels.name }} health status has been Unknown for more than 15 minutes."
+
+        # Alert when a sync operation fails
+        - alert: ArgocdAppSyncFailed
+          expr: |
+            argocd_app_info{operation_state_phase="Failed"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Argo CD application sync failed"
+            description: "Application {{ $labels.name }} sync operation failed in project {{ $labels.project }}."
+
+    - name: argocd.components
+      interval: 30s
+      rules:
+        # Alert if repo-server has high git operation latency
+        - alert: ArgocdRepoServerHighLatency
+          expr: |
+            histogram_quantile(0.99,
+              rate(argocd_git_request_duration_seconds_bucket[5m])
+            ) > 10
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD repo-server git operations are slow"
+            description: "99th percentile git operation latency is above 10s for the last 5 minutes."
+
+        # Alert if the application controller has too many errors
+        - alert: ArgocdApplicationControllerReconcileErrors
+          expr: |
+            rate(argocd_app_reconcile_count{phase="Failed"}[5m]) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD application controller reconciliation errors"
+            description: "Application controller is failing to reconcile applications at a high rate."
+
+        # Alert if argocd-server is down (0 replicas ready)
+        - alert: ArgocdServerDown
+          expr: |
+            kube_deployment_status_replicas_ready{namespace="argocd", deployment="argocd-server"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Argo CD server is down"
+            description: "argocd-server deployment has 0 ready replicas."
+
+    - name: argocd.notifications
+      interval: 60s
+      rules:
+        # Alert on notification delivery failures
+        - alert: ArgocdNotificationDeliveryFailed
+          expr: |
+            rate(argocd_notifications_deliveries_total{succeeded="false"}[10m]) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD notification delivery failures"
+            description: "Argo CD notifications are failing to deliver via trigger {{ $labels.trigger }} to service {{ $labels.service }}."

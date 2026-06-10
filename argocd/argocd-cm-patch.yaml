@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  application.resourceTrackingMethod: annotation
+
+  # lock down in prod - using wildcard here for the demo
+  application.namespaces: "*"
+
+  # without these, Argo CD marks ServiceMonitors/PrometheusRules as Unknown health
+  resource.customizations.health.monitoring.coreos.com/ServiceMonitor: |
+    hs = {}
+    hs.status = "Healthy"
+    hs.message = "ServiceMonitor is ready"
+    return hs
+
+  resource.customizations.health.monitoring.coreos.com/PrometheusRule: |
+    hs = {}
+    hs.status = "Healthy"
+    hs.message = "PrometheusRule is ready"
+    return hs
