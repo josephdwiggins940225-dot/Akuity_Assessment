@@ -16,7 +16,7 @@ spec:
         valueFiles:
           - $values/prometheus/values.yaml
     # Values file source from this git repo
-    - repoURL: https://github.com/REPLACE_ME/argocd-gitops
+    - repoURL: https://github.com/josephdwiggins940225-dot/Akuity_Assessment
       targetRevision: HEAD
       ref: values
   destination:

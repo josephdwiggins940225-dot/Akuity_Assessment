@@ -21,19 +21,16 @@ This ensures Argo CD is stable before Prometheus tries to come up.
 
 ## Deploying
 
-### 1. Clone and update the repo URL
-
-There are three files with `REPLACE_ME` in them - swap that for your actual repo URL:
+### 1. Clone the repo
 
 ```bash
-grep -r "REPLACE_ME" .
-# update app-of-apps.yaml, apps/argocd.yaml, apps/prometheus.yaml
+git clone https://github.com/josephdwiggins940225-dot/Akuity_Assessment
+cd Akuity_Assessment
 ```
 
 ### 2. Bootstrap
 
 ```bash
-export ARGOCD_REPO_URL="https://github.com/your-username/argocd-gitops"
 chmod +x bootstrap.sh
 ./bootstrap.sh
 ```

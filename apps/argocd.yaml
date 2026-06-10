@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/REPLACE_ME/argocd-gitops
+    repoURL: https://github.com/josephdwiggins940225-dot/Akuity_Assessment
     targetRevision: HEAD
     path: argocd
   destination:
